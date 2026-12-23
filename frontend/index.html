@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LedgerFlow — Modern personal expense tracker and financial overview dashboard." />
+  <title>LedgerFlow — Personal Expense Tracker</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- Deep Navy Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar__brand">
+        <a href="#/" class="brand-mark" aria-label="LedgerFlow Home">
+          <span class="brand-mark__icon" id="brand-logo-slot" aria-hidden="true"></span>
+          <span class="brand-mark__text">
+            <span class="brand-mark__name">LedgerFlow</span>
+            <span class="brand-mark__tag">Personal Finance</span>
+          </span>
+        </a>
+        <button
+          type="button"
+          class="icon-btn icon-btn--sidebar sidebar__close"
+          id="sidebar-close-btn"
+          aria-label="Close navigation menu"
+        ></button>
+      </div>
+
+      <div class="sidebar__section-label">Workspace</div>
+      <nav class="sidebar__nav">
+        <a href="#/" class="nav-item is-active" data-route="dashboard" aria-current="page">
+          <span class="nav-item__icon" data-icon="layout-dashboard" aria-hidden="true"></span>
+          <span class="nav-item__label">Dashboard</span>
+        </a>
+        <a href="#/expenses" class="nav-item" data-route="expenses">
+          <span class="nav-item__icon" data-icon="receipt" aria-hidden="true"></span>
+          <span class="nav-item__label">Expenses</span>
+          <span class="nav-item__badge" id="nav-expense-count">0</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__section-label">Categories</div>
+      <div class="sidebar__categories" id="sidebar-category-links" aria-label="Quick category filters"></div>
+
+      <div class="sidebar__footer">
+        <div class="sidebar-summary">
+          <div class="sidebar-summary__top">
+            <span class="sidebar-summary__label">This Month</span>
+            <span class="status-dot" id="sidebar-status-dot" title="Connected to FastAPI + PostgreSQL"></span>
+          </div>
+          <div class="sidebar-summary__value tabular-nums" id="sidebar-month-total">$0.00</div>
+          <div class="sidebar-summary__meta" id="sidebar-meta-label">Dec 2026 · USD</div>
+        </div>
+        <div class="sidebar__env-note">
+          <span data-icon="database" aria-hidden="true"></span>
+          <span>PostgreSQL · Live API</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="app-main">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <button
+            type="button"
+            class="icon-btn topbar__menu-btn"
+            id="sidebar-open-btn"
+            aria-label="Open navigation menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          ></button>
+          <div class="topbar__heading">
+            <h1 class="topbar__title" id="page-title">Dashboard</h1>
+            <p class="topbar__subtitle" id="page-subtitle">Overview of your personal spending</p>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <div class="topbar__meta" id="topbar-date-pill" title="Reference date and currency">
+            <span data-icon="calendar" aria-hidden="true"></span>
+            <span id="topbar-date-text">Dec 23, 2026</span>
+            <span class="topbar__divider" aria-hidden="true"></span>
+            <span id="topbar-currency-text">USD</span>
+          </div>
+
+          <button type="button" class="btn btn--primary" id="btn-add-expense">
+            <span data-icon="plus" aria-hidden="true"></span>
+            <span>Add Expense</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main id="main-content" class="content" tabindex="-1">
+        <!-- Dashboard View -->
+        <section id="view-dashboard" class="view" aria-label="Dashboard overview"></section>
+
+        <!-- Expenses View -->
+        <section id="view-expenses" class="view" aria-label="All expenses" hidden></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Expense Modal -->
+  <div class="modal-overlay" id="expense-modal-overlay" hidden>
+    <div
+      class="modal"
+      id="expense-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="expense-modal-title"
+      aria-describedby="expense-modal-desc"
+    >
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title" id="expense-modal-title">Add Expense</h2>
+          <p class="modal__desc" id="expense-modal-desc">Record a new personal transaction to track your spending.</p>
+        </div>
+        <button type="button" class="icon-btn" id="expense-modal-close" aria-label="Close modal"></button>
+      </div>
+
+      <form id="expense-form" class="form" novalidate>
+        <div class="form-field">
+          <label for="expense-description" class="form-label">Description</label>
+          <input
+            type="text"
+            id="expense-description"
+            name="description"
+            class="form-input"
+            placeholder="e.g., Weekly grocery shopping"
+            maxlength="255"
+            autocomplete="off"
+            required
+          />
+          <div class="form-field__footer">
+            <span class="form-error" id="error-description" role="alert"></span>
+            <span class="form-counter tabular-nums" id="description-counter">0 / 255</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="expense-amount" class="form-label">Amount</label>
+            <div class="input-prefix">
+              <span class="input-prefix__symbol" id="form-currency-symbol">$</span>
+              <input
+                type="number"
+                id="expense-amount"
+                name="amount"
+                class="form-input form-input--with-prefix tabular-nums"
+                placeholder="0.00"
+                step="0.01"
+                min="0.01"
+                max="999999999.99"
+                inputmode="decimal"
+                required
+              />
+            </div>
+            <span class="form-error" id="error-amount" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="expense-date" class="form-label">Date</label>
+            <input
+              type="date"
+              id="expense-date"
+              name="expense_date"
+              class="form-input tabular-nums"
+              min="2000-01-01"
+              required
+            />
+            <span class="form-error" id="error-expense_date" role="alert"></span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="expense-category" class="form-label">Category</label>
+          <select id="expense-category" name="category" class="form-select" required>
+            <option value="">Select a category...</option>
+          </select>
+          <span class="form-error" id="error-category" role="alert"></span>
+        </div>
+
+        <div class="modal__footer">
+          <button type="button" class="btn btn--secondary" id="expense-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn--primary" id="expense-submit-btn">
+            <span id="expense-submit-label">Save Expense</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="delete-modal-overlay" hidden>
+    <div
+      class="modal modal--compact"
+      id="delete-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-modal-title"
+      aria-describedby="delete-modal-desc"
+    >
+      <div class="modal__header modal__header--compact">
+        <div class="danger-icon-badge" id="delete-icon-slot" aria-hidden="true"></div>
+        <div>
+          <h2 class="modal__title" id="delete-modal-title">Delete Expense</h2>
+          <p class="modal__desc" id="delete-modal-desc">This action cannot be undone.</p>
+        </div>
+      </div>
+
+      <div class="delete-preview" id="delete-preview"></div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary" id="delete-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn--danger" id="delete-confirm-btn">
+          <span id="delete-confirm-label">Delete Expense</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expense Detail Slide-Over Drawer -->
+  <div class="drawer-overlay" id="detail-drawer-overlay" hidden>
+    <aside
+      class="drawer"
+      id="detail-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-drawer-title"
+    >
+      <div class="drawer__header">
+        <h2 class="drawer__title" id="detail-drawer-title">Expense Details</h2>
+        <button type="button" class="icon-btn" id="detail-drawer-close" aria-label="Close details"></button>
+      </div>
+      <div class="drawer__body" id="detail-drawer-body"></div>
+      <div class="drawer__footer" id="detail-drawer-footer"></div>
+    </aside>
+  </div>
+
+  <!-- Dynamic Chart Tooltip -->
+  <div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
+
+  <!-- Toast Notification Region -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
