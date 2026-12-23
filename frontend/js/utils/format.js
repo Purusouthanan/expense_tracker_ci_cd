@@ -11,7 +11,7 @@ const CURRENCY_SYMBOLS = {
   AUD: 'A$',
 };
 
-export function getCurrencySymbol(currency = 'USD') {
+export function getCurrencySymbol(currency = 'INR') {
   return CURRENCY_SYMBOLS[currency] || `${currency} `;
 }
 
@@ -39,10 +39,11 @@ export function centsToFixedString(cents) {
   return `${negative ? '-' : ''}${whole}.${frac}`;
 }
 
-export function formatCurrency(value, currency = 'USD') {
+export function formatCurrency(value, currency = 'INR') {
   const numeric = toCents(value) / 100;
+  const locale = currency === 'INR' ? 'en-IN' : 'en-US';
   try {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
       minimumFractionDigits: 2,
@@ -53,14 +54,19 @@ export function formatCurrency(value, currency = 'USD') {
   }
 }
 
-export function formatCompactCurrency(value, currency = 'USD') {
+export function formatCompactCurrency(value, currency = 'INR') {
   const numeric = toCents(value) / 100;
-  if (numeric === 0) return `${getCurrencySymbol(currency)}0`;
+  const symbol = getCurrencySymbol(currency);
+  if (numeric === 0) return `${symbol}0`;
+  if (currency === 'INR' && numeric >= 100000) {
+    const lakhs = numeric / 100000;
+    return `${symbol}${lakhs >= 10 ? Math.round(lakhs) : lakhs.toFixed(1)}L`;
+  }
   if (numeric >= 1000) {
     const k = numeric / 1000;
-    return `${getCurrencySymbol(currency)}${k >= 10 ? Math.round(k) : k.toFixed(1)}k`;
+    return `${symbol}${k >= 10 ? Math.round(k) : k.toFixed(1)}k`;
   }
-  return `${getCurrencySymbol(currency)}${Math.round(numeric)}`;
+  return `${symbol}${Math.round(numeric)}`;
 }
 
 /**

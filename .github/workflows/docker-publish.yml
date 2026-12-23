@@ -74,7 +74,7 @@ jobs:
       DATABASE_URL: postgresql+psycopg://ci_user:ci_password@localhost:5432/expense_tracker_test
       APP_ENV: testing
       APP_TIMEZONE: UTC
-      DEFAULT_CURRENCY: USD
+      DEFAULT_CURRENCY: INR
       LOG_LEVEL: INFO
 
     steps:

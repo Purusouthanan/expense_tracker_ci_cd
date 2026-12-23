@@ -76,7 +76,7 @@ function drawRoundedTopRect(ctx, x, y, width, height, radius) {
  * Renders the Monthly Spending Trends rounded bar chart into `container`.
  * Returns a cleanup function to disconnect ResizeObserver.
  */
-export function renderMonthlyBarChart(container, items, currency = 'USD') {
+export function renderMonthlyBarChart(container, items, currency = 'INR') {
   const canvas = el('canvas', {
     className: 'chart-canvas',
     attrs: { 'aria-label': 'Monthly spending trend bar chart', role: 'img' },
@@ -246,7 +246,7 @@ export function renderCategoryDonutChart(
   items,
   totalAmount,
   categoryMap,
-  currency = 'USD',
+  currency = 'INR',
   { onHoverChange, onSelectCategory } = {},
 ) {
   const size = 184;

@@ -178,8 +178,81 @@
   padding: 0;
 }
 
+/* ---------- Spending Pulse Banner ---------- */
+.pulse-banner {
+  background: linear-gradient(135deg, #0b1220 0%, #112236 62%, #0f2f33 100%);
+  color: #f8fafc;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: var(--space-5) var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.pulse-banner__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pulse-banner__eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6ee7b7;
+}
+
+.pulse-banner__title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.pulse-banner__subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-navy-300);
+}
+
+.pulse-banner__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.pulse-chip {
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  min-width: 138px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pulse-chip__label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-navy-300);
+}
+
+.pulse-chip__value {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: #ffffff;
+}
+
 /* ---------- KPI Summary Cards ---------- */
 .kpi-card {
+  position: relative;
+  overflow: hidden;
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -188,13 +261,29 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  transition: border-color var(--duration-fast) var(--ease-out),
-              box-shadow var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-base) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-base) var(--ease-out);
 }
 
 .kpi-card:hover {
+  transform: translateY(-2px);
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-sm);
+}
+
+.kpi-card--featured {
+  border-color: var(--color-accent-border);
+}
+
+.kpi-card--featured::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-teal) 100%);
 }
 
 .kpi-card__top {

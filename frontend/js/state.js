@@ -18,7 +18,7 @@ export const state = {
   route: 'dashboard', // 'dashboard' | 'expenses'
   categories: [],
   categoryMap: {},
-  currency: 'USD',
+  currency: 'INR',
   asOfDate: '2026-12-23',
 
   // Dashboard toggles

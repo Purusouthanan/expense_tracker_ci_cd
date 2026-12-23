@@ -121,6 +121,13 @@ export function renderDashboardError(container, message, onRetry) {
   );
 }
 
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export function renderDashboard(container, handlers) {
   destroyCharts();
 
@@ -146,6 +153,49 @@ export function renderDashboard(container, handlers) {
     return;
   }
 
+  /* 0. Welcome & Spending Pulse Banner */
+  const topCategory = breakdown.items[0] || null;
+  const avgCents =
+    summary.total_transaction_count > 0
+      ? Math.round(toCents(summary.total_expenses) / summary.total_transaction_count)
+      : 0;
+
+  const pulseBanner = el(
+    'section',
+    { className: 'pulse-banner', attrs: { 'aria-label': 'Spending overview summary' } },
+    el(
+      'div',
+      { className: 'pulse-banner__main' },
+      el('span', { className: 'pulse-banner__eyebrow', text: `LedgerFlow · ${formatMonthYear(summary.as_of_date)}` }),
+      el('h2', { className: 'pulse-banner__title', text: `${getGreeting()}, welcome back` }),
+      el('p', {
+        className: 'pulse-banner__subtitle',
+        text: summary.total_transaction_count > 0
+          ? `Tracking ${summary.total_transaction_count} transactions in ${currency} with exact precision.`
+          : 'Your personal finance space is ready. Record your first expense to get insights.',
+      }),
+    ),
+    el(
+      'div',
+      { className: 'pulse-banner__metrics' },
+      el(
+        'div',
+        { className: 'pulse-chip' },
+        el('span', { className: 'pulse-chip__label', text: 'Avg. Expense' }),
+        el('span', { className: 'pulse-chip__value tabular-nums', text: formatCurrency(avgCents / 100, currency) }),
+      ),
+      el(
+        'div',
+        { className: 'pulse-chip' },
+        el('span', { className: 'pulse-chip__label', text: 'Top Category' }),
+        el('span', {
+          className: 'pulse-chip__value',
+          text: topCategory ? `${topCategory.category} (${topCategory.percentage.toFixed(0)}%)` : 'No data yet',
+        }),
+      ),
+    ),
+  );
+
   /* 1. KPI Summary Row */
   const kpiRow = el(
     'div',
@@ -164,7 +214,7 @@ export function renderDashboard(container, handlers) {
     ),
     el(
       'article',
-      { className: 'kpi-card' },
+      { className: 'kpi-card kpi-card--featured' },
       el(
         'div',
         { className: 'kpi-card__top' },
@@ -474,7 +524,7 @@ export function renderDashboard(container, handlers) {
     el('div', { className: 'card__body card__body--flush' }, recentBody),
   );
 
-  mount(container, kpiRow, el('div', { className: 'analytics-grid' }, trendsCard, breakdownCard), recentCard);
+  mount(container, pulseBanner, kpiRow, el('div', { className: 'analytics-grid' }, trendsCard, breakdownCard), recentCard);
 
   /* Render interactive canvas charts after DOM mount */
   if (trends.items.some((i) => toCents(i.total_amount) > 0)) {
